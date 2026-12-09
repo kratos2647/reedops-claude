@@ -768,6 +768,7 @@
       }
       if (status === 'delivered' && ev.tier !== 'delivered') return false;
       if (status === 'cheque_paid') {
+        if (p.status !== 'Delivered') return false;
         const hasChq = Boolean(p.chequeNo) || /paid|process/i.test(String(p.paymentStatus || ''));
         if (!hasChq) return false;
       }
@@ -813,6 +814,7 @@
   }
 
   function chequeChipHTML(p) {
+    if (p.status !== 'Delivered') return '';
     const hasChq = Boolean(p.chequeNo) || /paid|process/i.test(String(p.paymentStatus || ''));
     if (hasChq) {
       const isProc = /process/i.test(String(p.paymentStatus || ''));
@@ -822,10 +824,7 @@
         : 'background:var(--green-bg); color:var(--green-text); border:1px solid var(--green-border);';
       return `<span class="mono" title="${esc((p.paymentStatus || 'Paid') + (p.chequeDate ? ' • ' + p.chequeDate : ''))}" style="display:inline-block; margin-top:4px; padding:2px 7px; border-radius:999px; font-size:10.5px; font-weight:700; ${style}">${esc(label)}</span>`;
     }
-    if (p.status === 'Delivered') {
-      return `<span style="display:inline-block; margin-top:4px; padding:2px 7px; border-radius:999px; font-size:10.5px; font-weight:700; background:#fff7ed; color:#c2410c; border:1px solid #fed7aa;">Unpaid COD</span>`;
-    }
-    return '';
+    return `<span style="display:inline-block; margin-top:4px; padding:2px 7px; border-radius:999px; font-size:10.5px; font-weight:700; background:#fff7ed; color:#c2410c; border:1px solid #fed7aa;">Unpaid COD</span>`;
   }
 
   function renderPagination(totalItems) {
@@ -1126,9 +1125,13 @@
           ? `Trax: ${fmt(netReceivedByCourier.Trax || 0)} • Leopards: ${fmt(netReceivedByCourier.Leopards || 0)}`
           : `${settlements.length} ${scope} payout batch(es)`;
     }
-    if ($('stl-total-deductions')) $('stl-total-deductions').textContent = fmt(totalDeductions);
+    const dispShip = Math.round(totalShipping);
+    const dispTax = Math.round(totalTax);
+    const dispTotDed = Math.round(totalDeductions);
+    const dispRto = Math.max(0, dispTotDed - (dispShip + dispTax));
+    if ($('stl-total-deductions')) $('stl-total-deductions').textContent = fmt(dispTotDed);
     if ($('stl-deduction-breakdown')) {
-      $('stl-deduction-breakdown').textContent = `${dedPct}% cut • Ship: ${fmt(totalShipping)} • Tax: ${fmt(totalTax)}`;
+      $('stl-deduction-breakdown').textContent = `${dedPct}% cut • Ship: ${fmt(dispShip)} • Tax: ${fmt(dispTax)} • RTO/Other: ${fmt(dispRto)}`;
     }
     const settledPct = totalDelCod > 0 ? Math.min(100, ((effectiveSettledGross / totalDelCod) * 100)).toFixed(1) : '0.0';
     if ($('stl-settled-pct-badge')) $('stl-settled-pct-badge').textContent = `${settledPct}% Settled`;
@@ -1214,8 +1217,8 @@
                   <td>${badge}</td>
                   <td class="mono" style="font-size:11.5px;">${esc(p.chequeNo || '—')}</td>
                   <td class="mono" style="font-size:11.5px; color:var(--text-muted);">${esc(p.chequeDate || p.dispatchDate || '—')}</td>
-                  <td>
-                    <button type="button" class="btn btn-sm" data-toggle-parcel-paid="${esc(p.id)}" data-currently-paid="${hasChq ? '1' : '0'}" style="font-size:11px; padding:3px 8px;">${hasChq ? 'Unmark' : 'Mark Paid'}</button>
+                  <td class="stl-action-cell">
+                    <button type="button" class="btn btn-sm" data-toggle-parcel-paid="${esc(p.id)}" data-currently-paid="${hasChq ? '1' : '0'}" style="font-size:11px; padding:3px 9px; white-space:nowrap;">${hasChq ? 'Unmark' : 'Mark Paid'}</button>
                   </td>
                 </tr>
               `;
