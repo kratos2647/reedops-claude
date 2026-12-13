@@ -2,7 +2,7 @@
  * REEDOPS Claude — Service Worker (PWA + Android Offline Fallback)
  * Strict Network-First strategy + Zero-Cache bypass for Supabase & Courier APIs.
  */
-const CACHE_NAME = 'reedops-claude-v88';
+const CACHE_NAME = 'reedops-claude-v89';
 const APP_SHELL = [
   './',
   './index.html',

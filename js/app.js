@@ -4288,14 +4288,15 @@
     if ($('btn-more-export-daily')) {
       $('btn-more-export-daily').addEventListener('click', () => {
         const today = App.Aging.getTodayISO();
-        const todays = App.Storage.getParcels().filter((p) =>
+        const all = App.Storage.getParcels();
+        const todays = all.filter((p) =>
           (p.dispatchDate && p.dispatchDate.startsWith(today)) ||
           (p.returnedAt && p.returnedAt.startsWith(today)) ||
           (p.deliveredAt && p.deliveredAt.startsWith(today))
         );
-        const csv = App.CSV.generateDispatchCSV(todays.length ? todays : App.Storage.getParcels());
-        App.CSV.triggerDownload(`reedops_daily_summary_${today}.csv`, csv);
-        toast(`Exported Daily Summary (${todays.length || App.Storage.getParcels().length} parcels).`);
+        const list = todays.length ? todays : all;
+        const r = App.CSV.exportReportCSV(list, { courier: 'All', reportType: 'all' });
+        toast(`Exported Daily Summary (${(r && r.count) || list.length} parcels).`);
       });
     }
 
