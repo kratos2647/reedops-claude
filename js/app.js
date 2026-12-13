@@ -514,7 +514,7 @@
     bBot.textContent = sum.totalActionNeeded;
     bBot.classList.toggle('hidden', sum.totalActionNeeded === 0);
 
-    const bellCnt = sum.todayAlertsCount > 0 ? sum.todayAlertsCount : sum.totalActionNeeded;
+    const bellCnt = sum.totalActionNeeded;
     const bellEl = $('bell-badge');
     bellEl.textContent = bellCnt;
     bellEl.classList.toggle('hidden', bellCnt === 0);
@@ -1118,7 +1118,15 @@
           : `${scope} unpaid delivered balance`;
     }
     if ($('stl-net-received')) $('stl-net-received').textContent = fmt(totalNetReceived);
-    if ($('stl-settled-gross-sub')) $('stl-settled-gross-sub').textContent = `Paid Gross: ${fmt(effectiveSettledGross)}`;
+    const chequeAdj = Math.round(totalSettledGross - effectiveSettledGross);
+    const adjLabel = Math.abs(chequeAdj) >= 1
+      ? ` · Prior Chq Adj: ${chequeAdj > 0 ? '+' : '-'}${fmt(Math.abs(chequeAdj))}`
+      : '';
+    if ($('stl-settled-gross-sub')) {
+      $('stl-settled-gross-sub').textContent = Math.abs(chequeAdj) >= 1
+        ? `Paid Gross: ${fmt(effectiveSettledGross)} (${chequeAdj > 0 ? '+' : '-'}${fmt(Math.abs(chequeAdj))} prior chq)`
+        : `Paid Gross: ${fmt(effectiveSettledGross)}`;
+    }
     if ($('stl-net-courier-sub')) {
       $('stl-net-courier-sub').textContent =
         scope === 'All'
@@ -1136,7 +1144,7 @@
     const settledPct = totalDelCod > 0 ? Math.min(100, ((effectiveSettledGross / totalDelCod) * 100)).toFixed(1) : '0.0';
     if ($('stl-settled-pct-badge')) $('stl-settled-pct-badge').textContent = `${settledPct}% Settled`;
     if ($('stl-recon-equation')) {
-      $('stl-recon-equation').textContent = `Paid: ${fmt(effectiveSettledGross)} · Pending: ${fmt(totalOwes)}`;
+      $('stl-recon-equation').textContent = `Paid: ${fmt(effectiveSettledGross)} · Pending: ${fmt(totalOwes)}${adjLabel}`;
     }
     if ($('stl-cheque-parcel-summary')) {
       const totalPaidP = paidTrax + paidLcs;
@@ -1151,16 +1159,16 @@
     const traxPct = traxDel > 0 ? Math.min(100, Math.round((traxPaidVal / traxDel) * 100)) : 0;
     if ($('stl-trax-pct')) $('stl-trax-pct').textContent = `${traxPct}% paid`;
     if ($('stl-bar-trax')) $('stl-bar-trax').style.width = `${traxPct}%`;
-    if ($('stl-trax-paid-lbl')) $('stl-trax-paid-lbl').textContent = `Paid: ${fmt(traxPaidVal)}`;
-    if ($('stl-trax-pend-lbl')) $('stl-trax-pend-lbl').textContent = `Pending: ${fmt(traxOwes)}`;
+    if ($('stl-trax-paid-lbl')) $('stl-trax-paid-lbl').textContent = fmt(traxPaidVal);
+    if ($('stl-trax-pend-lbl')) $('stl-trax-pend-lbl').textContent = fmt(traxOwes);
 
     const lcsDel = delCodByCourier.Leopards || 0;
     const lcsPaidVal = Math.max(0, lcsDel - lcsOwes);
     const lcsPct = lcsDel > 0 ? Math.min(100, Math.round((lcsPaidVal / lcsDel) * 100)) : 0;
     if ($('stl-lcs-pct')) $('stl-lcs-pct').textContent = `${lcsPct}% paid`;
     if ($('stl-bar-lcs')) $('stl-bar-lcs').style.width = `${lcsPct}%`;
-    if ($('stl-lcs-paid-lbl')) $('stl-lcs-paid-lbl').textContent = `Paid: ${fmt(lcsPaidVal)}`;
-    if ($('stl-lcs-pend-lbl')) $('stl-lcs-pend-lbl').textContent = `Pending: ${fmt(lcsOwes)}`;
+    if ($('stl-lcs-paid-lbl')) $('stl-lcs-paid-lbl').textContent = fmt(lcsPaidVal);
+    if ($('stl-lcs-pend-lbl')) $('stl-lcs-pend-lbl').textContent = fmt(lcsOwes);
 
     const ppTbody = $('parcel-payouts-tbody');
     const ppMob = $('parcel-payouts-mobile');
